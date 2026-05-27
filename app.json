@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "CredPal",
+    "slug": "credpal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#1A6BF0"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.credpal.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1A6BF0"
+      },
+      "package": "com.credpal.app",
+      "permissions": []
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font"
+    ]
+  }
+}

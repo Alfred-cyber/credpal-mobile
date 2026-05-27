@@ -1,0 +1,74 @@
+# -----------------------
+# Dependencies
+# -----------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# -----------------------
+# Expo
+# -----------------------
+.expo/
+.expo-shared/
+dist/
+web-build/
+
+# Expo prebuild / native folders (if generated)
+ios/
+android/
+
+# But keep important config if you are using prebuild:
+# If you are NOT using bare workflow, you can safely ignore ios/ and android/
+# ios/
+# android/
+
+# -----------------------
+# Environment variables
+# -----------------------
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# -----------------------
+# Logs & runtime
+# -----------------------
+*.log
+
+# -----------------------
+# Metro / bundler caches
+# -----------------------
+.metro-cache/
+.cache/
+.expo/
+
+# -----------------------
+# OS files
+# -----------------------
+.DS_Store
+Thumbs.db
+
+# -----------------------
+# IDE / editor files
+# -----------------------
+.vscode/
+.idea/
+
+# -----------------------
+# TypeScript
+# -----------------------
+*.tsbuildinfo
+
+# -----------------------
+# Testing
+# -----------------------
+coverage/
+
+# -----------------------
+# Misc
+# -----------------------
+*.pem
+*.p12

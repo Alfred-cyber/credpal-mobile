@@ -5,7 +5,7 @@
 
 // Change this to your machine's local IP if testing on a real device
 // e.g. 'http://192.168.1.100/credpal'
-export const API_BASE = 'http://10.30.162.100:3000/credpal';
+export const API_BASE = 'http://192.168.137.1/credpal';
 // export const API_BASE = 'http://localhost/credpal'; // iOS simulator
 
 let authToken: string | null = null;

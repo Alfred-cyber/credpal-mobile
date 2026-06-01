@@ -4,6 +4,7 @@ import {
   TouchableOpacity, RefreshControl, Dimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { AnalyticsAPI, NotificationsAPI, OrdersAPI } from '../services/api';
 import {
@@ -16,11 +17,11 @@ const { width } = Dimensions.get('window');
 
 export function DashboardScreen({ navigation }: any) {
   const { user, logout } = useAuth();
-  const [dashboard, setDashboard] = useState<any>(null);
+  const [dashboard, setDashboard]   = useState<any>(null);
   const [recentOrders, setRecentOrders] = useState<any[]>([]);
   const [unreadCount, setUnreadCount]   = useState(0);
-  const [loading, setLoading]     = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [loading, setLoading]           = useState(true);
+  const [refreshing, setRefreshing]     = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -53,24 +54,35 @@ export function DashboardScreen({ navigation }: any) {
       style={styles.root}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary}/>}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={Colors.primary}
+        />
+      }
     >
       {/* ── Top bar ── */}
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
-          <Avatar name={user?.name ?? 'User'} size={42}/>
+          <Avatar name={user?.name ?? 'User'} size={42} />
         </TouchableOpacity>
+
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={styles.greeting}>Good day 👋</Text>
+          <View style={styles.greetingRow}>
+            <Text style={styles.greeting}>Welcome</Text>
+          </View>
           <Text style={styles.userName} numberOfLines={1}>
             {user?.business_name || user?.name}
           </Text>
         </View>
+
         <TouchableOpacity
           style={styles.notifBtn}
           onPress={() => navigation.navigate('Notifications')}
+          activeOpacity={0.75}
         >
-          <Text style={{ fontSize: 20 }}>🔔</Text>
+          <Feather name="bell" size={20} color={Colors.textPrimary} />
           {unreadCount > 0 && (
             <View style={styles.notifBadge}>
               <Text style={styles.notifBadgeText}>
@@ -81,7 +93,7 @@ export function DashboardScreen({ navigation }: any) {
         </TouchableOpacity>
       </View>
 
-      {/* ── Hero card (blue, like the Weight data card) ── */}
+      {/* ── Hero card ── */}
       <LinearGradient
         colors={[Colors.primary, Colors.primaryDark]}
         style={styles.heroCard}
@@ -92,97 +104,122 @@ export function DashboardScreen({ navigation }: any) {
           {isSupplier ? 'Total Receivables' : 'Outstanding Balance'}
         </Text>
         <Text style={styles.heroCardAmount}>
-          {formatNaira(isSupplier ? summary.total_receivables ?? 0 : summary.total_debt ?? 0)}
+          {formatNaira(
+            isSupplier ? summary.total_receivables ?? 0 : summary.total_debt ?? 0
+          )}
         </Text>
-        {/* Three stats row like the kg / goal / progress in template */}
+
+        {/* Three stats row */}
         <View style={styles.heroStats}>
-          {isSupplier ? <>
-            <HeroStat label="Overdue"   value={formatNaira(summary.total_overdue ?? 0)} warn />
-            <View style={styles.heroStatDivider}/>
-            <HeroStat label="Retailers" value={String(summary.active_retailers ?? 0)} />
-            <View style={styles.heroStatDivider}/>
-            <HeroStat label="This Month" value={formatNaira(summary.revenue_this_month ?? 0)} />
-          </> : <>
-            <HeroStat label="Overdue"  value={formatNaira(summary.total_overdue ?? 0)} warn />
-            <View style={styles.heroStatDivider}/>
-            <HeroStat label="Suppliers" value={String(summary.supplier_count ?? 0)} />
-            <View style={styles.heroStatDivider}/>
-            <HeroStat label="Trust"     value={`${summary.trust_score ?? 5}/10`} />
-          </>}
+          {isSupplier ? (
+            <>
+              <HeroStat label="Overdue"    value={formatNaira(summary.total_overdue ?? 0)}       warn />
+              <View style={styles.heroStatDivider} />
+              <HeroStat label="Retailers"  value={String(summary.active_retailers ?? 0)} />
+              <View style={styles.heroStatDivider} />
+              <HeroStat label="This Month" value={formatNaira(summary.revenue_this_month ?? 0)} />
+            </>
+          ) : (
+            <>
+              <HeroStat label="Overdue"   value={formatNaira(summary.total_overdue ?? 0)} warn />
+              <View style={styles.heroStatDivider} />
+              <HeroStat label="Suppliers" value={String(summary.supplier_count ?? 0)} />
+              <View style={styles.heroStatDivider} />
+              <HeroStat label="Trust"     value={`${summary.trust_score ?? 5}/10`} />
+            </>
+          )}
         </View>
       </LinearGradient>
 
       {/* ── Quick action row ── */}
       <View style={styles.quickRow}>
         <QuickAction
-          icon="💳" label="Pay"
+          icon="credit-card"
+          label="Pay"
           onPress={() => navigation.navigate('Payments')}
           color={Colors.accent}
         />
         <QuickAction
-          icon="🛒" label="Order"
+          icon="shopping-cart"
+          label="Order"
           onPress={() => navigation.navigate('Orders')}
           color={Colors.primary}
         />
         <QuickAction
-          icon="📦" label="Products"
+          icon="package"
+          label="Products"
           onPress={() => navigation.navigate('Products')}
           color="#8B5CF6"
         />
         <QuickAction
-          icon="📊" label="Analytics"
+          icon="bar-chart-2"
+          label="Analytics"
           onPress={() => navigation.navigate('Analytics')}
           color={Colors.warning}
         />
       </View>
 
-      {/* ── Metric mini cards (like Protein / Carbs / Fat in template) ── */}
+      {/* ── Metric mini cards ── */}
       <View style={styles.miniCards}>
         <MiniCard
           label={isSupplier ? 'Pending Orders' : 'Pending Payments'}
-          value={String(isSupplier ? summary.pending_orders ?? 0 : summary.pending_payments ?? 0)}
-          icon="⏳"
+          value={String(
+            isSupplier ? summary.pending_orders ?? 0 : summary.pending_payments ?? 0
+          )}
+          icon="clock"
           dark
         />
         <MiniCard
           label="Open Disputes"
           value={String(summary.open_disputes ?? 0)}
-          icon="⚠️"
+          icon="alert-triangle"
           warn={summary.open_disputes > 0}
         />
         <MiniCard
-          label={isSupplier ? 'Orders / Month' : 'Orders / Month'}
+          label="Orders / Month"
           value={String(summary.orders_this_month ?? 0)}
-          icon="📈"
+          icon="trending-up"
         />
       </View>
 
-      {/* ── Recent orders (like the trainer list in template) ── */}
+      {/* ── Recent orders ── */}
       <SectionHeader
         title="Recent Orders"
         actionLabel="See all"
         onAction={() => navigation.navigate('Orders')}
       />
-      {recentOrders.length === 0
-        ? <EmptyState icon="🛒" title="No orders yet" subtitle="Start by browsing products from your suppliers"/>
-        : recentOrders.map(order => (
-            <OrderRow
-              key={order.id}
-              order={order}
-              isSupplier={isSupplier}
-              onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })}
-            />
-          ))
-      }
+      {recentOrders.length === 0 ? (
+        <EmptyStateFeather
+          title="No orders yet"
+          subtitle="Start by browsing products from your suppliers"
+        />
+      ) : (
+        recentOrders.map(order => (
+          <OrderRow
+            key={order.id}
+            order={order}
+            isSupplier={isSupplier}
+            onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })}
+          />
+        ))
+      )}
 
-      <View style={{ height: 20 }}/>
+      <View style={{ height: 20 }} />
     </ScrollView>
   );
 }
 
 // ── Sub-components ──────────────────────────────────────────────
 
-function HeroStat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
+function HeroStat({
+  label,
+  value,
+  warn,
+}: {
+  label: string;
+  value: string;
+  warn?: boolean;
+}) {
   return (
     <View style={{ alignItems: 'center', flex: 1 }}>
       <Text style={[styles.heroStatValue, warn && { color: '#FFD6D6' }]}>{value}</Text>
@@ -191,34 +228,99 @@ function HeroStat({ label, value, warn }: { label: string; value: string; warn?:
   );
 }
 
-function QuickAction({ icon, label, onPress, color }: any) {
+interface QuickActionProps {
+  icon: React.ComponentProps<typeof Feather>['name'];
+  label: string;
+  onPress: () => void;
+  color: string;
+}
+
+function QuickAction({ icon, label, onPress, color }: QuickActionProps) {
   return (
-    <TouchableOpacity onPress={onPress} style={styles.quickAction} activeOpacity={0.8}>
+    <TouchableOpacity onPress={onPress} style={styles.quickAction} activeOpacity={0.75}>
       <View style={[styles.quickIcon, { backgroundColor: color + '18' }]}>
-        <Text style={{ fontSize: 22 }}>{icon}</Text>
+        <Feather name={icon} size={22} color={color} />
       </View>
       <Text style={styles.quickLabel}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
-function MiniCard({ label, value, icon, dark, warn }: any) {
+interface MiniCardProps {
+  label: string;
+  value: string;
+  icon: React.ComponentProps<typeof Feather>['name'];
+  dark?: boolean;
+  warn?: boolean;
+}
+
+function MiniCard({ label, value, icon, dark, warn }: MiniCardProps) {
+  const iconColor = warn
+    ? Colors.danger
+    : dark
+    ? 'rgba(255,255,255,0.75)'
+    : Colors.textMuted;
+
   return (
-    <View style={[
-      styles.miniCard,
-      dark  && { backgroundColor: Colors.darkCard },
-      warn  && { backgroundColor: Colors.dangerLight },
-    ]}>
-      <Text style={{ fontSize: 22, marginBottom: 6 }}>{icon}</Text>
-      <Text style={[styles.miniValue, dark && { color: '#fff' }, warn && { color: Colors.danger }]}>
+    <View
+      style={[
+        styles.miniCard,
+        dark && { backgroundColor: Colors.darkCard },
+        warn && { backgroundColor: Colors.dangerLight },
+      ]}
+    >
+      <View style={styles.miniIconWrap}>
+        <Feather name={icon} size={20} color={iconColor} />
+      </View>
+      <Text
+        style={[
+          styles.miniValue,
+          dark && { color: '#fff' },
+          warn && { color: Colors.danger },
+        ]}
+      >
         {value}
       </Text>
-      <Text style={[styles.miniLabel, dark && { color: 'rgba(255,255,255,0.6)' }]}>{label}</Text>
+      <Text
+        style={[
+          styles.miniLabel,
+          dark && { color: 'rgba(255,255,255,0.6)' },
+        ]}
+      >
+        {label}
+      </Text>
     </View>
   );
 }
 
-function OrderRow({ order, isSupplier, onPress }: any) {
+// Replaces the emoji-based EmptyState for this screen
+function EmptyStateFeather({
+  title,
+  subtitle,
+}: {
+  title: string;
+  subtitle: string;
+}) {
+  return (
+    <View style={styles.emptyState}>
+      <View style={styles.emptyIconWrap}>
+        <Feather name="shopping-cart" size={32} color={Colors.textMuted} />
+      </View>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptySubtitle}>{subtitle}</Text>
+    </View>
+  );
+}
+
+function OrderRow({
+  order,
+  isSupplier,
+  onPress,
+}: {
+  order: any;
+  isSupplier: boolean;
+  onPress: () => void;
+}) {
   const name = isSupplier
     ? order.buyer_business || order.buyer_name
     : order.supplier_business || order.supplier_name;
@@ -227,29 +329,36 @@ function OrderRow({ order, isSupplier, onPress }: any) {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.85}>
       <View style={styles.orderRow}>
-        <Avatar name={name || '?'} size={44}/>
+        <Avatar name={name || '?'} size={44} />
         <View style={{ flex: 1, marginLeft: 12 }}>
           <Text style={styles.orderName} numberOfLines={1}>{name}</Text>
           <Text style={styles.orderRef}>{order.order_ref}</Text>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
           <Text style={styles.orderAmount}>{amount}</Text>
-          <StatusBadge status={order.status}/>
+          <StatusBadge status={order.status} />
         </View>
       </View>
     </TouchableOpacity>
   );
 }
 
+// ── Styles ──────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
   root:    { flex: 1, backgroundColor: Colors.bg },
   content: { padding: Spacing.md, paddingBottom: 100 },
 
+  // Top bar
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: Spacing.lg,
     marginTop: Spacing.sm,
+  },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   greeting: {
     fontSize: 12,
@@ -271,8 +380,8 @@ const styles = StyleSheet.create({
   },
   notifBadge: {
     position: 'absolute',
-    top: 4,
-    right: 4,
+    top: 6,
+    right: 6,
     backgroundColor: Colors.danger,
     borderRadius: 8,
     minWidth: 16,
@@ -287,6 +396,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
+  // Hero card
   heroCard: {
     borderRadius: Radii.xl,
     padding: Spacing.lg,
@@ -330,6 +440,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 
+  // Quick actions
   quickRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -353,6 +464,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 
+  // Mini cards
   miniCards: {
     flexDirection: 'row',
     gap: Spacing.sm,
@@ -364,6 +476,9 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
     padding: 14,
     ...Shadows.soft,
+  },
+  miniIconWrap: {
+    marginBottom: 8,
   },
   miniValue: {
     fontSize: 22,
@@ -379,6 +494,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 
+  // Order rows
   orderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -403,5 +519,36 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Colors.textPrimary,
     letterSpacing: -0.3,
+  },
+
+  // Empty state
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
+  },
+  emptyIconWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: Colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.md,
+    ...Shadows.soft,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+    marginBottom: 6,
+    textAlign: 'center',
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    color: Colors.textMuted,
+    textAlign: 'center',
+    lineHeight: 18,
   },
 });
